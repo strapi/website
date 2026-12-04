@@ -2,6 +2,7 @@
 
 import Script from "next/script"
 
+import { useCookieConsent } from "./consent/useCookieConsent"
 import { LoadAfterIdle } from "./LoadAfterIdle"
 
 interface KapaWidgetProps {
@@ -17,8 +18,15 @@ interface KapaWidgetProps {
  * element is opacity-animated, so it only "appears" once the main thread is
  * free to start the animation). The assistant button simply
  * shows up a few seconds in, which is fine for a support widget.
+ *
+ * The widget itself is functional (support chat), so it is not gated on
+ * consent, but its analytics cookie is only enabled with statistics consent.
+ * The value is read when the script loads; a later withdrawal reloads the page
+ * (see `ConsentWithdrawalReload`).
  */
 export function KapaWidget({ websiteId }: KapaWidgetProps) {
+  const statisticsConsent = useCookieConsent(["statistics"])
+
   return (
     <LoadAfterIdle delayMs={3000}>
       <Script
@@ -42,7 +50,9 @@ export function KapaWidget({ websiteId }: KapaWidgetProps) {
         data-modal-y-offset="3vh"
         data-modal-inner-max-width="100%"
         data-modal-z-index="10000"
-        data-user-analytics-cookie-enabled="true"
+        data-user-analytics-cookie-enabled={
+          statisticsConsent ? "true" : "false"
+        }
         strategy="afterInteractive"
       />
     </LoadAfterIdle>

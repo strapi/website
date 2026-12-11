@@ -206,7 +206,7 @@ export default async function RootLayout({
         {/* ChatGPT Business Hub: ownership verification for the Strapi business profile. Keep while the profile is claimed. */}
         <meta
           name="business-profile-verification"
-          content="tqOi_YJ1ftbkAPb6Ex2LEivEADDEMjz4QqTlh8sNbEM"
+          content="4ZxJ0Gnj4HqOkgBNN12ZUVM1mgp_7Hj6zK3-IeOCSEI"
         />
 
         <Script id="csr-config" strategy="beforeInteractive">

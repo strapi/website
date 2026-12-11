@@ -1759,6 +1759,52 @@ export interface ApiTechStackTechStack extends Struct.CollectionTypeSchema {
   }
 }
 
+export interface PluginContentPublisherPost
+  extends Struct.CollectionTypeSchema {
+  collectionName: "posts"
+  info: {
+    displayName: "Post"
+    pluralName: "posts"
+    singularName: "post"
+  }
+  options: {
+    draftAndPublish: false
+  }
+  pluginOptions: {
+    "content-manager": {
+      visible: false
+    }
+    "content-type-builder": {
+      visible: false
+    }
+  }
+  attributes: {
+    blueskyLink: Schema.Attribute.Text
+    contentType: Schema.Attribute.String
+    createdAt: Schema.Attribute.DateTime
+    createdBy: Schema.Attribute.Relation<"oneToOne", "admin::user"> &
+      Schema.Attribute.Private
+    devToLink: Schema.Attribute.Text
+    entryId: Schema.Attribute.String
+    entryPublished: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>
+    entryUpdatedAt: Schema.Attribute.DateTime
+    facebookLink: Schema.Attribute.Text
+    linkedInLink: Schema.Attribute.Text
+    locale: Schema.Attribute.String & Schema.Attribute.Private
+    localizations: Schema.Attribute.Relation<
+      "oneToMany",
+      "plugin::content-publisher.post"
+    > &
+      Schema.Attribute.Private
+    mediumLink: Schema.Attribute.Text
+    publishedAt: Schema.Attribute.DateTime
+    title: Schema.Attribute.String
+    updatedAt: Schema.Attribute.DateTime
+    updatedBy: Schema.Attribute.Relation<"oneToOne", "admin::user"> &
+      Schema.Attribute.Private
+  }
+}
+
 export interface PluginContentReleasesRelease
   extends Struct.CollectionTypeSchema {
   collectionName: "strapi_releases"
@@ -2307,6 +2353,7 @@ declare module "@strapi/strapi" {
       "api::redirect.redirect": ApiRedirectRedirect
       "api::review.review": ApiReviewReview
       "api::tech-stack.tech-stack": ApiTechStackTechStack
+      "plugin::content-publisher.post": PluginContentPublisherPost
       "plugin::content-releases.release": PluginContentReleasesRelease
       "plugin::content-releases.release-action": PluginContentReleasesReleaseAction
       "plugin::i18n.locale": PluginI18NLocale

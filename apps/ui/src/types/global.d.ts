@@ -1,4 +1,5 @@
 // Use type safe message keys with `next-intl`
+import type { Cookiebot } from "@/lib/cookie-consent"
 import type { routing } from "@/lib/navigation"
 
 import type messages from "../../locales/en.json"
@@ -15,6 +16,7 @@ declare module "next-intl" {
 
 declare global {
   interface Window {
+    Cookiebot?: Cookiebot
     hbspt?: {
       forms: {
         create: (opts: {

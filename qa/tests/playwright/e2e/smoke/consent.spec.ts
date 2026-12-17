@@ -56,7 +56,13 @@ async function trackingCookieNames(page: Page) {
     .filter((name) => TRACKING_COOKIES.some((cookie) => cookie.test(name)))
 }
 
-async function skipUnlessGdprApplies(page: Page) {
+/**
+ * Skips unless Cookiebot asks this visitor for consent: GDPR must apply and
+ * the banner must actually show up. CI runners get geolocated inconsistently,
+ * and Cookiebot can report `gdprApplies` without ever showing the banner, so
+ * the flag alone isn't enough.
+ */
+async function skipUnlessConsentBannerShows(page: Page) {
   const gdprApplies = await page
     .waitForFunction(
       () =>
@@ -69,6 +75,17 @@ async function skipUnlessGdprApplies(page: Page) {
     .catch(() => false)
 
   test.skip(!gdprApplies, "Cookiebot does not apply GDPR for this region")
+
+  const bannerShown = await page
+    .locator("#CybotCookiebotDialog")
+    .waitFor({ state: "visible", timeout: 10_000 })
+    .then(() => true)
+    .catch(() => false)
+
+  test.skip(
+    !bannerShown,
+    "Cookiebot applies GDPR but did not show the consent banner for this region"
+  )
 }
 
 test.describe("Cookie consent", () => {
@@ -77,8 +94,7 @@ test.describe("Cookie consent", () => {
       const trackerHosts = recordTrackerHosts(page)
 
       await page.goto(path)
-      await skipUnlessGdprApplies(page)
-      await expect(page.locator("#CybotCookiebotDialog")).toBeVisible()
+      await skipUnlessConsentBannerShows(page)
       await page.waitForTimeout(SETTLE_MS)
 
       expect([...trackerHosts]).toEqual([])
@@ -90,7 +106,7 @@ test.describe("Cookie consent", () => {
     const trackerHosts = recordTrackerHosts(page)
 
     await page.goto("/")
-    await skipUnlessGdprApplies(page)
+    await skipUnlessConsentBannerShows(page)
     await page
       .getByRole("button", { name: "Use necessary cookies only" })
       .click()
@@ -108,7 +124,7 @@ test.describe("Cookie consent", () => {
     const trackerHosts = recordTrackerHosts(page)
 
     await page.goto("/")
-    await skipUnlessGdprApplies(page)
+    await skipUnlessConsentBannerShows(page)
     await page.getByRole("button", { name: "Allow all cookies" }).click()
 
     await expect

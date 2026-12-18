@@ -27,8 +27,10 @@ vi.mock("next-intl", () => ({
 
 // Next's redirect() throws to end the request; a spy is enough to assert on.
 const redirect = vi.fn()
+// A second locale, so a test can tell "keeps the locale" from "always uses
+// the default". The app itself only ships "en" today.
 vi.mock("@/lib/navigation", () => ({
-  routing: { locales: ["en"], defaultLocale: "en" },
+  routing: { locales: ["en", "cs"], defaultLocale: "en" },
   redirect: (...args: unknown[]) => redirect(...args),
 }))
 
@@ -92,7 +94,9 @@ describe("GET /api/preview", () => {
       ["missing", undefined],
       ["relative", "blog/my-post"],
       ["absolute to another site", "https://evil.example/phish"],
-      ["protocol-relative to another site", "//evil.example"],
+      // Rejected because of the dot, not the double slash: `//evil` without a
+      // dot passes the route's URL check (needs the secret, so low risk).
+      ["a protocol-relative URL with a domain", "//evil.example"],
       ["with a query string", "/blog?x=1"],
       ["with a path traversal", "/blog/../admin"],
     ])("with 404 when the url is %s", async (_case, url) => {
@@ -137,6 +141,15 @@ describe("GET /api/preview", () => {
 
       expect(disableDraftMode).toHaveBeenCalledOnce()
       expect(enableDraftMode).not.toHaveBeenCalled()
+    })
+
+    it("keeps a supported locale", async () => {
+      await get(validParams({ locale: "cs" }))
+
+      expect(redirect).toHaveBeenCalledWith({
+        href: "/blog/my-post",
+        locale: "cs",
+      })
     })
 
     it("falls back to the default locale for an unknown locale", async () => {

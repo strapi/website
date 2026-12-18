@@ -55,6 +55,14 @@
     "solution": {
       "staging": ["/solutions/corporate-website-cms"],
       "prod": ["/solutions/corporate-website-cms"]
+    },
+    "blog-tag": {
+      "staging": ["/blog/tags/strapi-v5"],
+      "prod": ["/blog/tags/strapi-v5"]
+    },
+    "cms-comparison": {
+      "staging": ["/headless-cms/comparison/strapi-vs-contentful"],
+      "prod": ["/headless-cms/comparison/strapi-vs-contentful"]
     }
   },
   "legal": {

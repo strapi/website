@@ -56,7 +56,7 @@ qa/
 
 Each suite gets its full page list (every environment, deduped) via `helpers/flatten-urls.ts`. To cover a new page, add it to the right suite's list. It's picked up automatically, no spec changes needed.
 
-- `smoke`: main pages, `templates`: one example page per page template (blog post, blog category, user story, feature, solution). Both are used by `e2e/smoke/pages.spec.ts`. When a template example is removed from the CMS, replace it with another page of the same template.
+- `smoke`: main pages, `templates`: one example page per page template (blog post, blog category, blog tag, user story, feature, solution, CMS comparison). Both are used by `e2e/smoke/pages.spec.ts`. Don't add pages that need query parameters, such as `/get-license` or `/order-confirmation`: opened bare, they show an error state inside `<main>`, so the smoke test passes whether the flow works or not. `e2e/mock/license-flow.spec.ts` covers them instead. When a template example is removed from the CMS, replace it with another page of the same template.
 - `legal`: legal pages, checked in detail by `e2e/smoke/legal.spec.ts`.
 - Use the final URL of a page, not one that redirects (e.g. `/pricing-cloud`, not `/pricing`). Leave out pages that redirect to `community.strapi.io` (e.g. `/integrations`) - they aren't served by this repo.
 
@@ -77,6 +77,7 @@ Both kinds share the same page objects from `helpers/pages/` (one Page Object Mo
 
 - `media-failure.spec.ts`: every image request returns 404 - the page must still render and not crash.
 - `pricing-checkout.spec.ts`: Chargebee's hosted checkout is stubbed, so no real checkout session is opened. Checks the plan, extra seats and SSO the app sends to Chargebee.
+- `license-flow.spec.ts`: the license registry is stubbed, so no real token is checked or used up. `/get-license` checks the token on load and only uses it up when "Show license key" is clicked (straight away with `reveal=1`), shows the right error for each registry error code, and "Retry" checks the token again while the license is still being generated. `/order-confirmation` shows the order from the checkout params, forwards the token to the reveal, and shows an error when any param is missing.
 - `preview-refresh.spec.ts`: a stubbed Strapi admin window embeds the page in an iframe. The page must announce itself (`previewReady`), refresh on a `strapiUpdate` message from the Strapi origin, and ignore it from any other origin. Needs `STRAPI_URL` (see below), otherwise it's skipped.
 
 ### Writing tests
@@ -171,6 +172,20 @@ Each suite runs as its own Playwright project:
 `seo/seo.spec.ts` checks title, meta description, robots, canonical URL, H1 and heading hierarchy, structured data (JSON-LD), Open Graph tags and hreflang, one `test.describe` block per page from `helpers/urls.json`.
 
 The robots `noindex` check runs only when `BASE_URL` points to production (`strapi.io`). Other environments render `noindex` on purpose, so it skips itself there.
+
+`seo/sitemap-robots.spec.ts` checks `robots.txt` (valid directives, crawling allowed and the sitemap listed on production, blocked elsewhere) and the sitemaps (well-formed XML, absolute URLs on the tested origin, no duplicates, size limits, and that sampled pages load and are indexable). Staging may have no sitemap at all.
+
+`seo/rss.spec.ts` finds the blog feed through the `<link rel="alternate" type="application/rss+xml">` on `/blog`, then checks that it loads as valid RSS 2.0 and lists posts with a title, a date and a working link on the tested site.
+
+## 🧪 Unit Tests (Vitest)
+
+Server logic that a browser can't reach safely - API routes with secrets, third-party calls - is unit tested with Vitest next to the code, in `__tests__` folders (e.g. `apps/ui/src/app/api/strapi-revalidate/__tests__/`). The CI workflow runs them on every pull request to `main`, `staging` and `dev`.
+
+```bash
+pnpm test:ci   # from the project root
+```
+
+Run them from the root, not with `vitest` inside `apps/ui`: Turborepo builds the workspace packages (`@repo/shared-data`, ...) first. A plain `vitest` run uses whatever `dist/` was built last, and an old build makes tests fail for no visible reason. Needs Node 24 (`nvm use`).
 
 ## 📸 Visual Regression Tests
 

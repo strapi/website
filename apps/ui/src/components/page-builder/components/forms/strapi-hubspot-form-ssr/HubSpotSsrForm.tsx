@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button"
 import { Form } from "@/components/ui/form"
 import { getEnvVar } from "@/lib/env-vars"
 import type { HubSpotFormSchema, HubSpotSubmitPayload } from "@/lib/hubspot"
+import { announceHubSpotFormSubmitted } from "@/lib/tracking"
 
 import { DeferredReCaptchaProvider } from "./DeferredReCaptchaProvider"
 import {
@@ -166,6 +167,8 @@ function HubSpotSsrFormInner({
   const submitMutation = useMutation({
     mutationFn: submitHubSpotForm,
     onSuccess: (data) => {
+      announceHubSpotFormSubmitted(formId)
+
       if (onSubmitted) {
         onSubmitted(form.getValues())
 

@@ -1,3 +1,4 @@
+import { hasConsent } from "@/lib/cookie-consent"
 import type { HubSpotSubmitContext } from "@/lib/hubspot"
 
 /**
@@ -6,14 +7,11 @@ import type { HubSpotSubmitContext } from "@/lib/hubspot"
  * visitor's page views, UTMs and original source.
  *
  * `hutk` is sent only when the visitor accepted "marketing" cookies in
- * Cookiebot. With no Cookiebot (local, previews), it is sent when it exists.
+ * Cookiebot. With no Cookiebot, it is not sent.
  */
 export function getHubSpotContext(): HubSpotSubmitContext {
-  const cookiebot = (
-    window as { Cookiebot?: { consent?: { marketing?: boolean } } }
-  ).Cookiebot
-  const hasConsent = !cookiebot || cookiebot.consent?.marketing === true
-  const hutk = hasConsent
+  const canSendHutk = hasConsent(window.Cookiebot, ["marketing"])
+  const hutk = canSendHutk
     ? /(?:^|;\s*)hubspotutk=([^;]+)/.exec(document.cookie)?.[1]
     : undefined
 

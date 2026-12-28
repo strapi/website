@@ -26,6 +26,19 @@ describe("resolveStaticRedirectDestination", () => {
     )
   })
 
+  it("redirects blog taxonomy index paths to the blog home", () => {
+    expect(resolveStaticRedirectDestination("/blog/categories")).toBe("/blog")
+    expect(resolveStaticRedirectDestination("/blog/categories/")).toBe("/blog")
+    expect(resolveStaticRedirectDestination("/blog/tags")).toBe("/blog")
+  })
+
+  it("does not redirect individual blog category or tag pages", () => {
+    expect(
+      resolveStaticRedirectDestination("/blog/categories/tutorials")
+    ).toBeNull()
+    expect(resolveStaticRedirectDestination("/blog/tags/nextjs")).toBeNull()
+  })
+
   it("supports wildcard destinations without a parameter", () => {
     expect(resolveStaticRedirectDestination("/showcases/foo")).toBe(
       "https://community.strapi.io/showcases"

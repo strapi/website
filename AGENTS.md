@@ -56,6 +56,7 @@ If the command fails, block the current task and ask the user to restart Strapi,
 - [Pages Hierarchy](docs/pages-hierarchy.md) — URL structure and redirects
 - [Strapi Schemas](docs/strapi-schemas.md) — Schema attributes, localization, lifecycle hooks
 - [Strapi Types](docs/strapi-types-usage.md) — Type utilities and usage patterns
+- [Strapi Updates](docs/strapi-updates.md) — Monthly Dependabot update rules and validation
 
 ## Running Services
 

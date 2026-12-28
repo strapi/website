@@ -186,5 +186,8 @@ export default ({ env }) => {
         },
       },
     },
+    "content-publisher": {
+      enabled: true,
+    },
   }
 }

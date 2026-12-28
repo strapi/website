@@ -7,6 +7,21 @@ import { waitForHydration } from "../helpers/hydration"
 
 import urls from "../helpers/urls.json"
 
+/**
+ * The target is WCAG 2.2 AA. axe's defaults cover WCAG 2.0 and 2.1 A/AA plus
+ * best practices; its only WCAG 2.2 A/AA rule, target-size (2.5.8, targets at
+ * least 24 × 24 px), is off by default, so it is switched on here. Don't narrow
+ * the run with `withTags`, which would drop the best-practice rules.
+ *
+ * The other new 2.2 A/AA criteria can't be checked automatically, test them by hand:
+ * - 2.4.11 Focus Not Obscured: a focused element is never hidden behind a sticky header, cookie banner or other overlay
+ * - 2.5.7 Dragging Movements: everything done by dragging can also be done with single clicks
+ * - 3.2.6 Consistent Help: help repeated across pages appears in the same order relative to the rest of the page
+ * - 3.3.7 Redundant Entry: a process doesn't ask again for what the user entered earlier in it
+ * - 3.3.8 Accessible Authentication: sign-in needs no puzzle or memory test, and pasting the password works
+ */
+const WCAG_22_RULES = { "target-size": { enabled: true } }
+
 // Rule IDs that should be treated as warnings instead of errors on all pages.
 const GLOBAL_WARNING_RULE_IDS = new Set<string>()
 
@@ -65,7 +80,7 @@ test.describe("AXE accessibility", () => {
       const results: AxeResults = await excludeSelectors
         .reduce(
           (builder, selector) => builder.exclude(selector),
-          new AxeBuilder({ page })
+          new AxeBuilder({ page }).options({ rules: WCAG_22_RULES })
         )
         .analyze()
 

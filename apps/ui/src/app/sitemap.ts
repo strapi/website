@@ -1,3 +1,7 @@
+import {
+  normalizePageFullPath,
+  resolveStaticRedirectDestination,
+} from "@repo/shared-data"
 import type { MetadataRoute } from "next"
 import type { Locale } from "next-intl"
 
@@ -74,7 +78,9 @@ async function generateLocalizedSitemap(
   const pageEntries = Object.entries(pageEntities).reduce(
     (acc, [uid, pages]) => {
       pages.forEach((page) => {
-        if (page.fullPath) {
+        // Skip CMS pages whose path is statically redirected (e.g. `/blog/categories`)
+        // — a sitemap must only list URLs that resolve with a 200.
+        if (page.fullPath && !isStaticallyRedirected(page.fullPath)) {
           acc.push({
             url: createPublicFullPath(page.fullPath, String(page.locale)),
             lastModified: page.updatedAt ?? page.createdAt ?? undefined,
@@ -192,3 +198,6 @@ const entityChangeFrequency: Record<
 > = {
   "api::page.page": "monthly",
 }
+
+const isStaticallyRedirected = (fullPath: string) =>
+  resolveStaticRedirectDestination(normalizePageFullPath([fullPath])) !== null

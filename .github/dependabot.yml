@@ -1,24 +1,33 @@
+# Monthly Strapi updates. Rules are documented in docs/strapi-updates.md.
 version: 2
 updates:
   - package-ecosystem: "npm"
-    directories:
-      - "/"
-      - "/apps/*"
-      - "/packages/*"
-      - "/qa/tests/playwright"
-    target-branch: "main"
+    # The pnpm workspace root covers every workspace package and the catalog in pnpm-workspace.yaml
+    directory: "/"
+    target-branch: "staging"
     schedule:
       interval: "monthly"
     allow:
       - dependency-name: "@strapi/*"
-        update-types:
-          - "version-update:semver-minor"
-          - "version-update:semver-patch"
     groups:
-      strapi:
+      # One PR for all minor and patch updates
+      strapi-minor-patch:
         patterns:
           - "@strapi/*"
-        group-by: "dependency-name"
         update-types:
           - "minor"
           - "patch"
+      # A separate PR for major updates
+      strapi-major:
+        patterns:
+          - "@strapi/*"
+        update-types:
+          - "major"
+    labels:
+      - "dependencies"
+      - "pr: chore"
+    assignees:
+      - "fonodi"
+    commit-message:
+      prefix: "chore"
+      include: "scope"

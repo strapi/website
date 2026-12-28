@@ -1,0 +1,56 @@
+# Requests validation on Dependabot Strapi update PRs. Nothing is merged automatically.
+# Rules are documented in docs/strapi-updates.md.
+name: Strapi Update Validation
+
+on:
+  pull_request:
+    types: [opened, reopened]
+    branches:
+      - staging
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  request-validation:
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Request review from validator
+        if: contains(steps.metadata.outputs.dependency-names, '@strapi/')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          UPDATE_TYPE: ${{ steps.metadata.outputs.update-type }}
+          VALIDATOR: fonodi
+        run: |
+          gh pr edit "$PR_URL" --add-reviewer "$VALIDATOR" --add-label "ready-for-review"
+
+          if [ "$UPDATE_TYPE" = "version-update:semver-major" ]; then
+            {
+              echo "### :warning: Major Strapi update - validation required"
+              echo ""
+              echo "Read the Strapi migration guide before merging. Major updates can need code changes and data migrations."
+            } > comment.md
+          else
+            {
+              echo "### Strapi minor/patch update - validation required"
+            } > comment.md
+          fi
+
+          {
+            echo ""
+            echo "@$VALIDATOR please validate:"
+            echo "- [ ] CI is green"
+            echo "- [ ] Strapi admin starts and content loads on the preview/staging environment"
+            echo "- [ ] Release notes checked for breaking changes"
+          } >> comment.md
+
+          gh pr comment "$PR_URL" --body-file comment.md

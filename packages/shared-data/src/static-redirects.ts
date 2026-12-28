@@ -20,6 +20,18 @@ export interface StaticRedirect {
  * editor changes take effect without a rebuild.
  */
 export const STATIC_REDIRECTS: StaticRedirect[] = [
+  // Blog taxonomy index paths have no page (only `/:slug` children exist),
+  // so send crawlers and visitors to the blog home instead of a 404.
+  {
+    source: "/blog/categories",
+    destination: "/blog",
+    permanent: true,
+  },
+  {
+    source: "/blog/tags",
+    destination: "/blog",
+    permanent: true,
+  },
   {
     source: "/community-stars",
     destination:

@@ -6,6 +6,7 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { getHubSpotContext } from "@/lib/hubspot-context"
 import { cn } from "@/lib/styles"
+import { announceHubSpotFormSubmitted } from "@/lib/tracking"
 
 export interface NewsletterHubspotRef {
   readonly portalId: string
@@ -62,6 +63,8 @@ export function NewsletterForm({
 
         throw new Error(body?.error ?? t("errorMessage"))
       }
+
+      announceHubSpotFormSubmitted(hubspotForm!.formId)
 
       setStatus("success")
       setEmail("")

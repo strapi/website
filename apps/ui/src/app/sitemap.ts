@@ -9,10 +9,12 @@ import { getEnvVar } from "@/lib/env-vars"
 import { isDevelopment, isProduction } from "@/lib/general-helpers"
 import { legalPagePath } from "@/lib/legal-page-path"
 import { createPublicFullPath, routing } from "@/lib/navigation"
+import { findRedirectForPath } from "@/lib/redirects"
 import {
   fetchAllBlogAuthorSlugs,
   fetchAllBlogPosts,
   fetchAllCaseStudies,
+  fetchAllCmsComparisons,
   fetchAllLegalPages,
   fetchAllPages,
   fetchAllPostCategories,
@@ -102,6 +104,7 @@ async function generateLocalizedSitemap(
     tagsRes,
     authorSlugs,
     legalPagesRes,
+    comparisonsRes,
   ] = await Promise.all([
     fetchAllCaseStudies(locale),
     fetchAllBlogPosts(locale),
@@ -109,6 +112,7 @@ async function generateLocalizedSitemap(
     fetchAllPostTags(locale),
     fetchAllBlogAuthorSlugs(locale),
     fetchAllLegalPages(locale),
+    fetchAllCmsComparisons(locale),
   ])
 
   const caseStudyEntries: MetadataRoute.Sitemap = caseStudiesRes.data.map(
@@ -172,15 +176,38 @@ async function generateLocalizedSitemap(
     changeFrequency: "weekly",
   }))
 
-  return [
-    ...pageEntries,
+  const comparisonEntries: MetadataRoute.Sitemap = comparisonsRes.data
+    .filter((comparison) => comparison.slug)
+    .map((comparison) => ({
+      url: createPublicFullPath(
+        `/headless-cms/comparison/${comparison.slug}`,
+        locale
+      ),
+      lastModified: comparison.updatedAt ?? comparison.createdAt ?? undefined,
+      changeFrequency: "monthly",
+    }))
+
+  // Skip pages redirected by the admin-managed Strapi `redirect` collection,
+  // using the same lookup as the proxy.
+  const pageRedirects = await Promise.all(
+    pageEntries.map(({ url }) =>
+      findRedirectForPath(new URL(url).pathname, routing.defaultLocale)
+    )
+  )
+
+  const entries = [
+    ...pageEntries.filter((_, index) => !pageRedirects[index]),
     ...caseStudyEntries,
+    ...comparisonEntries,
     ...blogPostEntries,
     ...categoryEntries,
     ...tagEntries,
     ...authorEntries,
     ...legalPageEntries,
   ]
+
+  // Some comparisons also exist as CMS pages, so keep one entry per URL.
+  return [...new Map(entries.map((entry) => [entry.url, entry])).values()]
 }
 
 // Should you have multiple "pageable" collections, add them to this array

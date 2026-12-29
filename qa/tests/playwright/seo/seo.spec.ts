@@ -2,22 +2,13 @@ import { expect, test, type Page } from "@playwright/test"
 
 import { flattenUrls } from "../helpers/flatten-urls"
 import { loadPageOnce } from "../helpers/shared-page"
+// Non-production environments render noindex on purpose (see getMetaRobots in
+// the UI app), so production-only checks run against strapi.io only.
+import { isProductionBaseUrl } from "../helpers/test-env"
 
 import urls from "../helpers/urls.json"
 
 const PATHS = flattenUrls(urls.seo)
-
-// Non-production environments render noindex on purpose (see getMetaRobots in
-// the UI app), so production-only checks run against these hosts only.
-const PRODUCTION_HOSTNAMES = new Set(["strapi.io", "www.strapi.io"])
-
-function isProductionBaseUrl(url: string): boolean {
-  try {
-    return PRODUCTION_HOSTNAMES.has(new URL(url).hostname)
-  } catch {
-    return false
-  }
-}
 
 function normalizePath(url: string): string {
   try {

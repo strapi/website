@@ -187,16 +187,8 @@ async function generateLocalizedSitemap(
       changeFrequency: "monthly",
     }))
 
-  // Skip pages redirected by the admin-managed Strapi `redirect` collection,
-  // using the same lookup as the proxy.
-  const pageRedirects = await Promise.all(
-    pageEntries.map(({ url }) =>
-      findRedirectForPath(new URL(url).pathname, routing.defaultLocale)
-    )
-  )
-
   const entries = [
-    ...pageEntries.filter((_, index) => !pageRedirects[index]),
+    ...pageEntries,
     ...caseStudyEntries,
     ...comparisonEntries,
     ...blogPostEntries,
@@ -206,8 +198,18 @@ async function generateLocalizedSitemap(
     ...legalPageEntries,
   ]
 
+  // Skip URLs redirected by the admin-managed Strapi `redirect` collection,
+  // using the same lookup as the proxy. Any content type can be redirected,
+  // e.g. a blog post merged into another one.
+  const redirects = await Promise.all(
+    entries.map(({ url }) =>
+      findRedirectForPath(new URL(url).pathname, routing.defaultLocale)
+    )
+  )
+  const liveEntries = entries.filter((_, index) => !redirects[index])
+
   // Some comparisons also exist as CMS pages, so keep one entry per URL.
-  return [...new Map(entries.map((entry) => [entry.url, entry])).values()]
+  return [...new Map(liveEntries.map((entry) => [entry.url, entry])).values()]
 }
 
 // Should you have multiple "pageable" collections, add them to this array
